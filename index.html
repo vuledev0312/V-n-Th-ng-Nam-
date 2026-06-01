@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Files</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    main {
+      width: min(90vw, 32rem);
+      padding: 2rem;
+      border-radius: 1rem;
+      background: rgba(15, 23, 42, 0.92);
+      box-shadow: 0 1rem 2rem rgba(15, 23, 42, 0.35);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.75rem;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    .upload-box {
+      display: grid;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    input[type="file"] {
+      padding: 0.75rem;
+      border: 1px dashed #60a5fa;
+      border-radius: 0.75rem;
+      background: rgba(30, 41, 59, 0.9);
+      color: inherit;
+    }
+
+    button {
+      padding: 0.8rem 1rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: #2563eb;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    #status {
+      min-height: 1.5rem;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    ul {
+      padding-left: 1.25rem;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Upload files</h1>
+    <p>Select one or more files to prepare them for upload.</p>
+
+    <form class="upload-box" id="upload-form">
+      <label for="file-input">Choose files</label>
+      <input id="file-input" name="files" type="file" multiple>
+      <button id="upload-button" type="submit" disabled>Upload</button>
+      <div id="status" aria-live="polite"></div>
+      <ul id="file-list"></ul>
+    </form>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById('file-input');
+    const uploadButton = document.getElementById('upload-button');
+    const status = document.getElementById('status');
+    const fileList = document.getElementById('file-list');
+
+    const formatSize = (bytes) => {
+      if (bytes < 1024) {
+        return `${bytes} B`;
+      }
+
+      if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(1)} KB`;
+      }
+
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    };
+
+    fileInput.addEventListener('change', () => {
+      fileList.innerHTML = '';
+
+      if (!fileInput.files.length) {
+        uploadButton.disabled = true;
+        status.textContent = 'No files selected.';
+        return;
+      }
+
+      uploadButton.disabled = false;
+      status.textContent = `${fileInput.files.length} file(s) ready to upload.`;
+
+      Array.from(fileInput.files).forEach((file) => {
+        const item = document.createElement('li');
+        item.textContent = `${file.name} — ${formatSize(file.size)}`;
+        fileList.appendChild(item);
+      });
+    });
+
+    document.getElementById('upload-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      if (!fileInput.files.length) {
+        status.textContent = 'Select at least one file before uploading.';
+        uploadButton.disabled = true;
+        return;
+      }
+
+      status.textContent = `Prepared ${fileInput.files.length} file(s) for upload.`;
+    });
+  </script>
+</body>
+</html>
